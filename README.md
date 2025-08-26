@@ -1,87 +1,94 @@
-# Welcome to React Router!
+# Chart Custom Hooks
 
-A modern, production-ready template for building full-stack React applications using React Router.
+![D3 Chart Result](public/d3-chart.png)
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+This directory contains custom hooks that follow functional thinking principles to separate concerns and improve code reusability.
 
-## Features
+## Hooks Overview
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+### `useChartDimensions`
 
-## Getting Started
+- **Purpose**: Manages chart dimensions and responsive behavior
+- **Responsibilities**:
+  - Tracks container dimensions
+  - Handles window resize events
+  - Ensures minimum chart width for readability
+- **Returns**: `{ width: number, height: number }`
 
-### Installation
+### `useChartScales`
 
-Install the dependencies:
+- **Purpose**: Creates and manages D3.js scales
+- **Responsibilities**:
+  - Calculates margins based on screen size
+  - Creates x0, x1, and y scales
+  - Handles responsive margin adjustments
+- **Returns**: Scales object with margins and dimensions
 
-```bash
-npm install
+### `useChartTooltip`
+
+- **Purpose**: Manages chart tooltip functionality
+- **Responsibilities**:
+  - Creates tooltip DOM elements
+  - Shows/hides tooltips on hover
+  - Handles tooltip positioning and content
+- **Returns**: Tooltip creation and control functions
+
+### `useChartRenderer`
+
+- **Purpose**: Handles the actual chart rendering logic
+- **Responsibilities**:
+  - Renders SVG elements
+  - Manages chart components (axes, grid, bars, legend)
+  - Coordinates between different chart parts
+- **Returns**: `renderChart` function
+
+## Functional Thinking Benefits
+
+1. **Separation of Concerns**: Each hook has a single, well-defined responsibility
+2. **Reusability**: Hooks can be used in other chart components
+3. **Testability**: Each hook can be tested independently
+4. **Maintainability**: Changes to one aspect don't affect others
+5. **Composability**: Hooks can be combined in different ways
+
+## Usage Example
+
+```tsx
+export default function Chart() {
+  const chartRef = useRef<HTMLDivElement>(null);
+
+  // Custom hooks for functional separation of concerns
+  const dimensions = useChartDimensions(chartRef);
+
+  const scales = useChartScales(dimensions);
+
+  const tooltip = useChartTooltip(chartRef);
+
+  const { onRenderChart } = useChartRenderer({
+    dimensions,
+    scales,
+    tooltip,
+  });
+
+  return (
+    <div className="bg-white rounded-lg shadow-lg p-4 sm:p-6">
+      {/* Chart container with horizontal scroll for small screens */}
+      <div className="overflow-x-auto overflow-y-hidden">
+        <div
+          ref={(el) => {
+            if (!chartRef.current) {
+              chartRef.current = el;
+              onRenderChart(chartRef);
+            }
+          }}
+          className="flex justify-center"
+          style={{ minWidth: "600px" }}
+        ></div>
+      </div>
+    </div>
+  );
+}
 ```
 
-### Development
+## Data Structure
 
-Start the development server with HMR:
-
-```bash
-npm run dev
-```
-
-Your application will be available at `http://localhost:5173`.
-
-## Building for Production
-
-Create a production build:
-
-```bash
-npm run build
-```
-
-## Deployment
-
-### Docker Deployment
-
-To build and run using Docker:
-
-```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
-```
-
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+The chart data is stored in `../data/aiModelData.ts` to keep data separate from presentation logic.
